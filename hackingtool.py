@@ -873,6 +873,28 @@ def main():
         if CURRENT_OS.system not in ("linux", "macos"):
             console.print(f"[yellow]Unsupported OS: {CURRENT_OS.system}. Proceeding anyway...[/yellow]")
 
+        required = os.environ.get("HACKINGTOOL_LICENSE_REQUIRED", "0") == "1"
+        if required:
+            from license_client import activate, validate
+
+            valid, result = validate()
+            if not valid:
+                console.print(
+                    "[warning]A valid license is required. "
+                    "Set HACKINGTOOL_LICENSE_SERVER_URL to the license server.[/warning]"
+                )
+                key = Prompt.ask("License key", default="", password=True).strip()
+                if not key:
+                    return
+                try:
+                    activation = activate(key)
+                    console.print(
+                        f"[success]License activated. Expires: {activation['expires_at']}[/success]"
+                    )
+                except Exception as exc:
+                    console.print(f"[error]License activation failed: {exc}[/error]")
+                    return
+
         get_tools_dir()   # ensures ~/.hackingtool/tools/ exists
         interact_menu()
 

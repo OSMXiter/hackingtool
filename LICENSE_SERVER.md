@@ -1,0 +1,45 @@
+# License server
+
+This is an MVP online license service. It is not DRM and cannot prevent
+reverse engineering or binary patching.
+
+## Requirements
+
+- Python 3.10+
+- A reverse proxy with HTTPS for public deployment
+- Persistent storage and backups
+- A strong `LICENSE_ADMIN_SECRET`
+
+## Start
+
+```bash
+export LICENSE_ADMIN_SECRET="$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
+python3 license_server.py --host 127.0.0.1 --port 8787 --database license.db
+```
+
+Do not expose the HTTP server directly to the internet. Put it behind HTTPS
+and restrict `/api/admin/*` to a trusted network or authenticated dashboard.
+
+## Create a key
+
+```bash
+curl -sS http://127.0.0.1:8787/api/admin/create \
+  -H "Content-Type: application/json" \
+  -H "X-Admin-Secret: $LICENSE_ADMIN_SECRET" \
+  -d '{"plan":"month"}'
+```
+
+Plans: `day`, `week`, `month`, `year`.
+
+## Activate a client
+
+Set the server URL and require licensing:
+
+```bash
+export HACKINGTOOL_LICENSE_SERVER_URL="https://licenses.example.com"
+export HACKINGTOOL_LICENSE_REQUIRED=1
+python3 hackingtool.py
+```
+
+The client stores an installation UUID in `~/.hackingtool/install_id`.
+The default policy permits one active installation UUID per key.
