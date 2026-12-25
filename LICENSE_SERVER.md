@@ -14,8 +14,15 @@ reverse engineering or binary patching.
 
 ```bash
 export LICENSE_ADMIN_SECRET="$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
+export LICENSE_ADMIN_USER="admin"
+export LICENSE_ADMIN_PASSWORD="replace-with-a-long-password"
 python3 license_server.py --host 127.0.0.1 --port 8787 --database license.db
 ```
+
+Open `http://127.0.0.1:8787/dashboard` and sign in with
+`LICENSE_ADMIN_USER` / `LICENSE_ADMIN_PASSWORD`. If no password is supplied,
+the server creates an owner-only `.license-admin-password` file and prints
+the generated credentials at startup.
 
 Do not expose the HTTP server directly to the internet. Put it behind HTTPS
 and restrict `/api/admin/*` to a trusted network or authenticated dashboard.
