@@ -17,7 +17,7 @@ class Pyshell(HackingTool):
         "pip install --user pyscreenshot python-nmap requests"
     ]
     RUN_COMMANDS = ["cd Pyshell;./Pyshell"]
-    PROJECT_URL = "https://github.com/knassar702/pyshell"
+    PROJECT_URL = "https://github.com/MindPatch/pyshell"
 
 
 class RemoteAdministrationTools(HackingToolsCollection):

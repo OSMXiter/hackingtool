@@ -41,10 +41,10 @@ class Explo(HackingTool):
     TITLE = "Explo"
     DESCRIPTION = "Explo is a simple tool to describe web security issues in human and machine readable format. Usage: explo [--verbose|-v] testcase.yaml | explo [--verbose|-v] examples/*.yaml"
     INSTALL_COMMANDS = [
-        "git clone https://github.com/dtag-dev-sec/explo.git",
+        "git clone https://github.com/telekom-security/explo.git",
         "cd explo && pip install --user .",
     ]
-    PROJECT_URL = "https://github.com/dtag-dev-sec/explo"
+    PROJECT_URL = "https://github.com/telekom-security/explo"
 
     def __init__(self):
         super().__init__(runnable=False)
@@ -63,10 +63,10 @@ class Blisqy(HackingTool):
 class Leviathan(HackingTool):
     TITLE = "Leviathan - Wide Range Mass Audit Toolkit"
     DESCRIPTION = "Leviathan is a mass audit toolkit with service discovery, brute force, SQL injection detection, and custom exploit capabilities. Requires API keys."
-    INSTALL_COMMANDS = ["git clone https://github.com/leviathan-framework/leviathan.git",
+    INSTALL_COMMANDS = [    "git clone https://github.com/utkusen/leviathan.git",
                         "cd leviathan;pip install --user -r requirements.txt"]
     RUN_COMMANDS = ["cd leviathan;python leviathan.py"]
-    PROJECT_URL = "https://github.com/leviathan-framework/leviathan"
+    PROJECT_URL = "https://github.com/utkusen/leviathan"
 
 
 class SQLScan(HackingTool):

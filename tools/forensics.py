@@ -138,6 +138,26 @@ class Pspy(HackingTool):
     SUPPORTED_OS = ["linux"]
 
 
+class ClamAV(HackingTool):
+    TITLE = "ClamAV - File/Mail Malware Scanner"
+    ICON = "🦠"
+    DESCRIPTION = "Scan files and directories for malware using an open-source antivirus engine."
+    SUPPORTED_OS = ["linux"]
+    INSTALL_COMMANDS = ["sudo apt-get update && sudo apt-get install -y clamav clamav-daemon"]
+    RUN_COMMANDS = ["clamscan --help"]
+    PROJECT_URL = "https://github.com/Cisco-Talos/clamav"
+
+
+class Yara(HackingTool):
+    TITLE = "YARA - File Pattern/Malware Rules"
+    ICON = "🧬"
+    DESCRIPTION = "Identify and classify files using pattern and malware-analysis rules."
+    SUPPORTED_OS = ["linux"]
+    INSTALL_COMMANDS = ["sudo apt-get update && sudo apt-get install -y yara"]
+    RUN_COMMANDS = ["yara --help"]
+    PROJECT_URL = "https://github.com/VirusTotal/yara"
+
+
 class ForensicTools(HackingToolsCollection):
     TITLE = "Forensic tools"
     TOOLS = [
@@ -149,6 +169,8 @@ class ForensicTools(HackingToolsCollection):
         Volatility3(),
         Binwalk(),
         Pspy(),
+        ClamAV(),
+        Yara(),
     ]
 
 if __name__ == "__main__":

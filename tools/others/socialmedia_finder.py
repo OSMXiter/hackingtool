@@ -1,5 +1,6 @@
 import os
 import subprocess
+import webbrowser
 
 from core import HackingTool, HackingToolsCollection, console
 
@@ -38,15 +39,16 @@ class FacialFind(HackingTool):
         )
 
 
-class FindUser(HackingTool):
-    TITLE = "Find SocialMedia By UserName"
-    DESCRIPTION = "Find usernames across over 75 social networks"
+class WhatsMyName(HackingTool):
+    TITLE = "WhatsMyName - Username Search"
+    ICON = "🔎"
+    DESCRIPTION = "Enumerate usernames across websites and social platforms."
     INSTALL_COMMANDS = [
-        "git clone https://github.com/xHak9x/finduser.git",
-        "cd finduser && sudo chmod +x finduser.sh"
+        "git clone https://github.com/WebBreacher/whatsmyname.git",
+        "cd whatsmyname && python3 -m pip install --user -r requirements.txt"
     ]
-    RUN_COMMANDS = ["cd finduser && sudo bash finduser.sh"]
-    PROJECT_URL = "https://github.com/xHak9x/finduser"
+    RUN_COMMANDS = ["cd whatsmyname && python3 whatsmyname.py --help"]
+    PROJECT_URL = "https://github.com/WebBreacher/whatsmyname"
 
 
 class Sherlock(HackingTool):
@@ -84,13 +86,41 @@ class SocialScan(HackingTool):
         subprocess.run(["sudo", "socialscan", f"{name}"])
 
 
+class InstagramOfficialSafety(HackingTool):
+    TITLE = "Instagram Profile & Official Safety/Reporting"
+    ICON = "📸"
+    DESCRIPTION = (
+        "Open an Instagram profile and Instagram's official Help Center. "
+        "Use official reporting for legitimate abuse; do not mass-report accounts."
+    )
+    INSTALL_COMMANDS = []
+    RUN_COMMANDS = []
+    PROJECT_URL = "https://help.instagram.com/"
+
+    def __init__(self):
+        super().__init__(
+            [("Open Profile & Help", self.run)],
+            installable=False,
+            runnable=False,
+        )
+
+    def run(self):
+        handle = Prompt.ask("Enter Instagram username (without @)").strip().lstrip("@")
+        if not handle:
+            console.print("[warning]A username is required.[/warning]")
+            return
+        webbrowser.open_new_tab(f"https://www.instagram.com/{handle}/")
+        webbrowser.open_new_tab("https://help.instagram.com/")
+
+
 class SocialMediaFinderTools(HackingToolsCollection):
     TITLE = "SocialMedia Finder"
     TOOLS = [
         FacialFind(),
-        FindUser(),
+        WhatsMyName(),
         Sherlock(),
-        SocialScan()
+        SocialScan(),
+        InstagramOfficialSafety(),
     ]
 
 if __name__ == "__main__":

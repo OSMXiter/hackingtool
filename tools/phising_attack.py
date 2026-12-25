@@ -63,11 +63,11 @@ class HiddenEye(HackingTool):
                   "Multiple Tunnelling Services \n" \
                   "\t [!]https://github.com/DarkSecDevelopers/HiddenEye"
     INSTALL_COMMANDS = [
-        "sudo git clone https://github.com/Morsmalleo/HiddenEye.git ;sudo chmod 777 HiddenEye",
-        "cd HiddenEye;sudo pip3 install -r requirements.txt;sudo pip3 install requests;pip3 install pyngrok"
+        "sudo git clone https://github.com/Morsmalleo/HiddenEye_Legacy.git ;sudo chmod 777 HiddenEye_Legacy",
+        "cd HiddenEye_Legacy;sudo pip3 install -r requirements.txt;sudo pip3 install requests;pip3 install pyngrok"
     ]
-    RUN_COMMANDS = ["cd HiddenEye;sudo python3 HiddenEye.py"]
-    PROJECT_URL = "https://github.com/Morsmalleo/HiddenEye.git"
+    RUN_COMMANDS = ["cd HiddenEye_Legacy;sudo python3 HiddenEye.py"]
+    PROJECT_URL = "https://github.com/Morsmalleo/HiddenEye_Legacy"
 
 
 class Evilginx2(HackingTool):
@@ -183,11 +183,11 @@ class Maskphish(HackingTool):
 class BlackPhish(HackingTool):
     TITLE = "BlackPhish"
     INSTALL_COMMANDS = [
-        "sudo git clone https://github.com/iinc0gnit0/BlackPhish.git",
+        "sudo git clone https://github.com/yangr0/BlackPhish.git",
         "cd BlackPhish;sudo bash install.sh"
     ]
     RUN_COMMANDS = ["cd BlackPhish;sudo python3 blackphish.py"]
-    PROJECT_URL = "https://github.com/iinc0gnit0/BlackPhish"
+    PROJECT_URL = "https://github.com/yangr0/BlackPhish"
 
     def __init__(self):
         super(BlackPhish, self).__init__([('Update', self.update)])

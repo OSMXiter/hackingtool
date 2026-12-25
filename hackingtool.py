@@ -30,6 +30,7 @@ from rich.columns import Columns
 
 from core import HackingToolsCollection, clear_screen, console
 from constants import VERSION_DISPLAY, REPO_WEB_URL
+from audit import read_entries
 from config import get_tools_dir
 from tools.anonsurf import AnonSurfTools
 from tools.ddos import DDOSTools
@@ -59,27 +60,27 @@ from tools.mobile_security import MobileSecurityTools
 # menu_label is the concise name shown in the 2-column main menu grid.
 # full_title is shown when entering the category.
 tool_definitions = [
-    ("Anonymously Hiding Tools",           "🛡 ", "Anonymously Hiding"),
-    ("Information gathering tools",        "🔍",  "Information Gathering"),
-    ("Wordlist Generator",                 "📚",  "Wordlist Generator"),
-    ("Wireless attack tools",              "📶",  "Wireless Attack"),
-    ("SQL Injection Tools",                "🧩",  "SQL Injection"),
-    ("Phishing attack tools",              "🎣",  "Phishing Attack"),
-    ("Web Attack tools",                   "🌐",  "Web Attack"),
-    ("Post exploitation tools",            "🔧",  "Post Exploitation"),
-    ("Forensic tools",                     "🕵 ", "Forensics"),
-    ("Payload creation tools",             "📦",  "Payload Creation"),
-    ("Exploit framework",                  "🧰",  "Exploit Framework"),
-    ("Reverse engineering tools",          "🔁",  "Reverse Engineering"),
-    ("DDOS Attack Tools",                  "⚡",  "DDOS Attack"),
-    ("Remote Administrator Tools (RAT)",   "🖥 ", "Remote Admin (RAT)"),
-    ("XSS Attack Tools",                   "💥",  "XSS Attack"),
-    ("Steganography tools",                "🖼 ", "Steganography"),
-    ("Active Directory Tools",             "🏢",  "Active Directory"),
-    ("Cloud Security Tools",               "☁ ",  "Cloud Security"),
-    ("Mobile Security Tools",              "📱",  "Mobile Security"),
-    ("Other tools",                        "✨",  "Other Tools"),
-    ("Update or Uninstall | Hackingtool",  "♻ ",  "Update / Uninstall"),
+    ("Anonymously Hiding Tools",           "🥷", "Anonymously Hiding"),
+    ("Information gathering tools",        "🛰️", "Information Gathering"),
+    ("Wordlist Generator",                 "🔤", "Wordlist Generator"),
+    ("Wireless attack tools",              "📡", "Wireless Attack"),
+    ("SQL Injection Tools",                "🗃️", "SQL Injection"),
+    ("Phishing attack tools",              "🪝", "Phishing Attack"),
+    ("Web Attack tools",                   "🕸️", "Web Attack"),
+    ("Post exploitation tools",            "🛠️", "Post Exploitation"),
+    ("Forensic tools",                     "🔬", "Forensics"),
+    ("Payload creation tools",             "🚀", "Payload Creation"),
+    ("Exploit framework",                  "⚔️", "Exploit Framework"),
+    ("Reverse engineering tools",          "🧬", "Reverse Engineering"),
+    ("DDOS Attack Tools",                  "🌩️", "DDOS Attack"),
+    ("Remote Administrator Tools (RAT)",   "🖥️", "Remote Admin (RAT)"),
+    ("XSS Attack Tools",                   "🧨", "XSS Attack"),
+    ("Steganography tools",                "🎭", "Steganography"),
+    ("Active Directory Tools",             "🏛️", "Active Directory"),
+    ("Cloud Security Tools",               "🌩️", "Cloud Security"),
+    ("Mobile Security Tools",              "📲", "Mobile Security"),
+    ("Other tools",                        "🧩", "Other Tools"),
+    ("Update or Uninstall | Hackingtool",  "🔄", "Update / Uninstall"),
 ]
 
 all_tools = [
@@ -124,6 +125,8 @@ def show_help():
             ("  / or s ", "bold cyan"), ("search tools by name or keyword\n", "white"),
             ("  t      ", "bold cyan"), ("filter tools by tag (osint, web, c2, ...)\n", "white"),
             ("  r      ", "bold cyan"), ("recommend tools for a task\n", "white"),
+            ("  a      ", "bold cyan"), ("open audit logs\n", "white"),
+            ("  p      ", "bold cyan"), ("show local security posture\n", "white"),
             ("  ?      ", "bold cyan"), ("show this help\n", "white"),
             ("  q      ", "bold cyan"), ("quit hackingtool\n\n", "white"),
             ("  Inside a category\n", "bold white"),
@@ -161,6 +164,13 @@ _BANNER_ART = [
     "           ██║   ██║   ██║██║   ██║██║",
     "           ██║   ╚██████╔╝╚██████╔╝███████╗",
     "           ╚═╝    ╚═════╝  ╚═════╝ ╚══════╝",
+]
+
+_COMPACT_BANNER = [
+    "  █ HACKING",
+    "  █  TOOL",
+    "",
+    "  security toolkit",
 ]
 
 _QUOTES = [
@@ -213,8 +223,81 @@ def _sys_info() -> dict:
     return info
 
 
+def _host_posture() -> tuple[str, str]:
+    """Return a conservative local posture label and evidence summary."""
+    import shutil
+    import subprocess
+
+    ufw = shutil.which("ufw")
+    antivirus = shutil.which("clamscan") or shutil.which("clamdscan")
+    evidence = []
+
+    try:
+        if ufw:
+            ufw_result = subprocess.run(
+                [ufw, "status"], capture_output=True, text=True, timeout=5
+            )
+            ufw_text = (ufw_result.stdout or ufw_result.stderr).lower()
+            evidence.append("firewall active" if "status: active" in ufw_text else "firewall review")
+        else:
+            evidence.append("firewall unknown")
+
+        evidence.append("scanner available" if antivirus else "scanner unknown")
+
+        ss = shutil.which("ss")
+        if ss:
+            ss_result = subprocess.run(
+                [ss, "-ltn"], capture_output=True, text=True, timeout=5
+            )
+            evidence.append("ssh listener" if ":22 " in (ss_result.stdout or "") else "no ssh listener")
+
+        if ufw and "status: active" in (ufw_text if ufw else "") and antivirus:
+            return "LOW REVIEW", " • ".join(evidence)
+        if ufw and "status: inactive" in (ufw_text if ufw else ""):
+            return "AT RISK", " • ".join(evidence)
+        return "UNKNOWN", " • ".join(evidence)
+    except (OSError, subprocess.TimeoutExpired):
+        return "UNKNOWN", "local checks unavailable"
+
+
 def _build_header() -> Panel:
     info = _sys_info()
+    posture, posture_evidence = _host_posture()
+
+    if console.width < 112:
+        compact = Table.grid(padding=(0, 1))
+        compact.add_column("brand", width=18)
+        compact.add_column("stats")
+        compact.add_row(
+            Text("HACKING\n TOOL", style="bold bright_green"),
+            Text(
+                "\n".join([
+                    f"OS       {info['os'][:28]}",
+                    f"User     {info['user']}@{info['host'][:18]}",
+                    f"IP       {info['ip']}",
+                    f"Python   {sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}",
+                    f"Modules  185+",
+                    f"Host     {posture}",
+                    "Updates  OSMXiter",
+                ]),
+                style="bright_green",
+            ),
+        )
+        quote = random.choice(_QUOTES)
+        compact.add_row(Text(""), Text(f"{quote[:58]}", style="italic dim"))
+        compact.add_row(
+            Text("  ⚠ Authorized testing only", style="bold dim red"),
+            Text("  Tweaks & updates: OSMXiter", style="dim magenta"),
+        )
+        return Panel(
+            compact,
+            title=f"[bold bright_magenta][ HackingTool {VERSION_DISPLAY} by OSMXiter ][/bold bright_magenta]",
+            title_align="left",
+            subtitle=f"[dim][ {info['time']} ][/dim]",
+            border_style="bright_magenta",
+            box=box.HEAVY,
+            padding=(0, 1),
+        )
 
     # 12 stat lines paired with the 12 art lines
     stat_lines = [
@@ -224,11 +307,11 @@ def _build_header() -> Panel:
         ("  ip      ›  ", info["ip"]),
         ("  tools   ›  ", f"{len(all_tools)} categories · 185+ modules"),
         ("  session ›  ", info["time"]),
-        ("", ""),
+        ("  posture ›  ", posture),
         ("  python  ›  ", f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}"),
         ("  arch    ›  ", platform.machine()),
         ("  status  ›  ", "✔ READY"),
-        ("", ""),
+        ("  checks  ›  ", posture_evidence[:34]),
         ("", ""),
     ]
 
@@ -258,7 +341,7 @@ def _build_header() -> Panel:
 
     return Panel(
         body,
-        title=f"[bold bright_magenta][ HackingTool {VERSION_DISPLAY} ][/bold bright_magenta]",
+        title=f"[bold bright_magenta][ HackingTool {VERSION_DISPLAY} by OSMXiter ][/bold bright_magenta]",
         title_align="left",
         subtitle=f"[dim][ {info['time']} ][/dim]",
         subtitle_align="right",
@@ -283,21 +366,37 @@ def build_menu():
     left  = list(enumerate(categories[:mid],  start=1))
     right = list(enumerate(categories[mid:],  start=mid + 1))
 
-    grid = Table.grid(padding=(0, 1), expand=True)
-    grid.add_column("ln", justify="right", style="bold magenta", width=5)
-    grid.add_column("li", width=3)
-    grid.add_column("lt", style="magenta", ratio=1, no_wrap=True)
-    grid.add_column("gap", width=3)
-    grid.add_column("rn", justify="right", style="bold magenta", width=5)
-    grid.add_column("ri", width=3)
-    grid.add_column("rt", style="magenta", ratio=1, no_wrap=True)
+    grid = Table.grid(padding=(1, 1), expand=False)
+    grid.add_column("ln", justify="right", style="bold magenta", width=4)
+    grid.add_column("li", justify="center", width=5)
+    grid.add_column("lt", style="bold magenta", width=29, no_wrap=True)
+    grid.add_column("gap", width=2)
+    grid.add_column("rn", justify="right", style="bold magenta", width=4)
+    grid.add_column("ri", justify="center", width=5)
+    grid.add_column("rt", style="bold magenta", width=29, no_wrap=True)
 
     for (li, (_, lic, ll)), r in zip_longest(left, right, fillvalue=None):
         if r:
             ri, (_, ric, rl) = r
-            grid.add_row(str(li), lic, ll, "", str(ri), ric, rl)
+            grid.add_row(
+                f"{li:>2}",
+                lic,
+                ll,
+                "",
+                f"{ri:>2}",
+                ric,
+                rl,
+            )
         else:
-            grid.add_row(str(li), lic, ll, "", "", "", "")
+            grid.add_row(
+                f"{li:>2}",
+                lic,
+                ll,
+                "",
+                "",
+                "",
+                "",
+            )
 
     console.print(Panel(
         grid,
@@ -320,9 +419,99 @@ def build_menu():
         "  [dim cyan]/[/dim cyan][dim]search[/dim]  "
         "[dim cyan]t[/dim cyan] [dim]tags[/dim]  "
         "[dim cyan]r[/dim cyan] [dim]recommend[/dim]  "
+        "[dim cyan]a[/dim cyan] [dim]audit[/dim]  "
+        "[dim cyan]p[/dim cyan] [dim]posture[/dim]  "
         "[dim cyan]?[/dim cyan] [dim]help[/dim]  "
-        "[dim cyan]q[/dim cyan] [dim]quit[/dim]"
+        "  [dim cyan]q[/dim cyan] [dim]quit[/dim]  "
+        "[dim]📸[/dim][dim] IG: h4ffari[/dim]"
     )
+    console.print("[dim]Tweaks & updates: OSMXiter  |  Telegram: @OSMXiter[/dim]")
+
+
+def show_audit_log():
+    entries = read_entries()
+    table = Table(title="Audit Log", box=box.SIMPLE_HEAVY)
+    table.add_column("Time (UTC)", style="dim")
+    table.add_column("Action", style="bold cyan")
+    table.add_column("Tool", style="bold yellow")
+    table.add_column("Status")
+    table.add_column("Detail", overflow="fold")
+    for entry in entries:
+        table.add_row(
+            str(entry.get("timestamp", "")),
+            str(entry.get("action", "")),
+            str(entry.get("tool", "")),
+            str(entry.get("status", "")),
+            str(entry.get("detail", "")),
+        )
+    if not entries:
+        console.print("[dim]No audit events recorded yet.[/dim]")
+    else:
+        console.print(table)
+    Prompt.ask("[dim]Press Enter to return[/dim]", default="")
+
+
+def show_security_posture():
+    import shutil
+    import subprocess
+
+    def run(args: list[str]) -> str:
+        try:
+            result = subprocess.run(args, capture_output=True, text=True, timeout=5)
+            return (result.stdout or result.stderr).strip()
+        except (OSError, subprocess.TimeoutExpired):
+            return ""
+
+    table = Table(title="PC / Host Security Posture", box=box.SIMPLE_HEAVY)
+    table.add_column("Check", style="bold cyan")
+    table.add_column("Status", style="bold")
+    table.add_column("Result", overflow="fold")
+
+    ufw = shutil.which("ufw")
+    if ufw:
+        ufw_status = run([ufw, "status"])
+        firewall_status = "REVIEW" if "Status: inactive" in ufw_status else (
+            "OK" if "Status: active" in ufw_status else "UNKNOWN"
+        )
+    else:
+        ufw_status = "ufw is not installed"
+        firewall_status = "UNKNOWN"
+    table.add_row("Firewall", firewall_status, ufw_status[:100])
+
+    antivirus = shutil.which("clamscan") or shutil.which("clamdscan")
+    table.add_row(
+        "Antivirus",
+        "AVAILABLE" if antivirus else "UNKNOWN",
+        antivirus or "No supported on-demand scanner found",
+    )
+
+    ss = shutil.which("ss")
+    listeners = run([ss, "-ltn"]) if ss else ""
+    ssh_listening = bool(listeners and ":22 " in listeners)
+    table.add_row(
+        "Remote SSH",
+        "REVIEW" if ssh_listening else "OK",
+        "Port 22 listener detected" if ssh_listening else "No port 22 listener detected",
+    )
+
+    table.add_row(
+        "Compromise / ransomware",
+        "UNKNOWN",
+        "No safe local check can prove a PC was grabbed, cracked, or infected.",
+    )
+    table.add_row(
+        "Virus scan",
+        "NOT RUN",
+        "Run a trusted full antivirus scan; this menu only reports available tools.",
+    )
+
+    console.print(table)
+    console.print(
+        "[dim]This is a local posture indicator, not malware or intrusion evidence. "
+        "Unexpected prompts, lockouts, account alerts, or encrypted files require "
+        "a qualified incident-response review.[/dim]"
+    )
+    Prompt.ask("[dim]Press Enter to return[/dim]", default="")
 
 
 # ── Search ─────────────────────────────────────────────────────────────────────
@@ -622,6 +811,14 @@ def interact_menu():
 
             if raw_lower in ("r", "rec", "recommend"):
                 recommend_tools()
+                continue
+
+            if raw_lower in ("a", "audit", "logs"):
+                show_audit_log()
+                continue
+
+            if raw_lower in ("p", "posture", "status"):
+                show_security_posture()
                 continue
 
             if raw_lower in ("q", "quit", "exit"):

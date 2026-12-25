@@ -63,19 +63,14 @@ class Brutal(HackingTool):
         )
 
 
-class Stitch(HackingTool):
-    TITLE = "Stitch"
+class MetasploitFramework(HackingTool):
+    TITLE = "Metasploit Framework"
+    ICON = "⚔️"
     SUPPORTED_OS = ["linux"]
-    DESCRIPTION = (
-        "Stitch is a Cross Platform Python Remote Administrator Tool.\n"
-        "[!] Refer to the project link for Windows & macOS support."
-    )
-    INSTALL_COMMANDS = [
-        "git clone https://github.com/nathanlopez/Stitch.git",
-        "cd Stitch && pip install --user -r lnx_requirements.txt",
-    ]
-    RUN_COMMANDS = ["cd Stitch && sudo python3 main.py"]
-    PROJECT_URL = "https://nathanlopez.github.io/Stitch"
+    DESCRIPTION = "Metasploit exploitation framework and payload tooling."
+    INSTALL_COMMANDS = ["sudo apt-get update && sudo apt-get install -y metasploit-framework"]
+    RUN_COMMANDS = ["sudo msfconsole -q"]
+    PROJECT_URL = "https://github.com/rapid7/metasploit-framework"
 
 
 class MSFVenom(HackingTool):
@@ -142,7 +137,7 @@ class PayloadCreatorTools(HackingToolsCollection):
     TOOLS = [
         TheFatRat(),
         Brutal(),
-        Stitch(),
+        MetasploitFramework(),
         MSFVenom(),
         Venom(),
         Spycam(),

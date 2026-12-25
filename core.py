@@ -1,5 +1,6 @@
 import os
 import shutil
+import subprocess
 import sys
 import webbrowser
 from collections.abc import Callable
@@ -19,6 +20,7 @@ from constants import (
     THEME_SUCCESS, THEME_ERROR, THEME_WARNING,
     THEME_DIM, THEME_ARCHIVED, THEME_URL,
 )
+from audit import log_action
 
 # Enable rich tracebacks globally
 install()
@@ -35,6 +37,36 @@ _theme = Theme({
 
 # Single shared console — all tool files do: from core import console
 console = Console(theme=_theme)
+
+
+def _tool_icon(tool) -> str:
+    """Return an explicit tool icon or a keyword-based emoji fallback."""
+    explicit = getattr(tool, "ICON", None)
+    if explicit:
+        return explicit
+
+    text = f"{getattr(tool, 'TITLE', '')} {' '.join(getattr(tool, 'TAGS', []) or [])}".lower()
+    rules = (
+        ("📡", ("wifi", "wireless", "bluetooth", "air")),
+        ("🕸️", ("web", "http", "url", "website", "xss")),
+        ("🧩", ("sql", "database", "nosql")),
+        ("🎣", ("phish", "social engineer")),
+        ("🔎", ("osint", "recon", "gather", "information", "username")),
+        ("🔑", ("password", "credential", "hash", "brute", "john")),
+        ("📦", ("payload", "dropper", "msfvenom")),
+        ("⚔️", ("exploit", "framework", "metasploit")),
+        ("🧬", ("reverse", "android", "apk", "ghidra")),
+        ("🔬", ("forensic", "memory", "disk", "wireshark")),
+        ("🗝️", ("post", "privilege", "c2", "pwncat")),
+        ("🎭", ("stego", "stegan", "image")),
+        ("📲", ("mobile", "phone", "ios")),
+        ("☁️", ("cloud", "aws", "azure", "kubernetes")),
+        ("🏛️", ("active directory", "domain", "ldap")),
+    )
+    for icon, keywords in rules:
+        if any(keyword in text for keyword in keywords):
+            return icon
+    return "🧰"
 
 
 def clear_screen():
@@ -96,6 +128,7 @@ class HackingTool:
 
     # Tags for search/filter (e.g. ["osint", "web", "recon", "scanner"])
     TAGS: list[str]         = []
+    ICON: str | None        = None
 
     # Archived tool flags
     ARCHIVED: bool          = False
@@ -130,17 +163,25 @@ class HackingTool:
                     return True
         # Check if git clone target dir exists
         if self.INSTALL_COMMANDS:
+            from config import get_tools_dir
+            tools_dir = get_tools_dir()
             for ic in self.INSTALL_COMMANDS:
                 if "git clone" in ic:
                     parts = ic.split()
                     repo_url = [p for p in parts if p.startswith("http")]
                     if repo_url:
                         dirname = repo_url[0].rstrip("/").rsplit("/", 1)[-1].replace(".git", "")
-                        if os.path.isdir(dirname):
+                        url_idx = parts.index(repo_url[0])
+                        if url_idx + 1 < len(parts) and not parts[url_idx + 1].startswith("-"):
+                            candidate = parts[url_idx + 1]
+                            if candidate not in ("&&", ";"):
+                                dirname = candidate
+                        if (tools_dir / dirname).is_dir():
                             return True
         return False
 
     def show_info(self):
+        icon = _tool_icon(self)
         desc = f"[cyan]{self.DESCRIPTION}[/cyan]"
         if self.PROJECT_URL:
             desc += f"\n[url]🔗 {self.PROJECT_URL}[/url]"
@@ -148,7 +189,7 @@ class HackingTool:
             desc += f"\n[archived]⚠ ARCHIVED: {self.ARCHIVED_REASON}[/archived]"
         console.print(Panel(
             desc,
-            title=f"[{THEME_PRIMARY}]{self.TITLE}[/{THEME_PRIMARY}]",
+            title=f"[{THEME_PRIMARY}] {icon} {self.TITLE} [/{THEME_PRIMARY}]",
             border_style="purple",
             box=box.DOUBLE,
         ))
@@ -209,10 +250,33 @@ class HackingTool:
 
     def install(self):
         self.before_install()
+        log_action(
+            "download/install",
+            self.TITLE,
+            "started",
+            "\n".join(self.INSTALL_COMMANDS or []),
+        )
         if isinstance(self.INSTALL_COMMANDS, (list, tuple)):
+            from config import get_tools_dir
+            failed = False
             for cmd in self.INSTALL_COMMANDS:
                 console.print(f"[warning]→ {cmd}[/warning]")
-                os.system(cmd)
+                result = subprocess.run(
+                    cmd,
+                    shell=True,
+                    cwd=str(get_tools_dir()),
+                )
+                if result.returncode != 0:
+                    failed = True
+                    log_action("install", self.TITLE, "failed", cmd)
+                    console.print(
+                        f"[error]✘ Command failed (exit {result.returncode}).[/error]"
+                    )
+                    break
+            if failed:
+                console.print("[error]Installation stopped; review the command above.[/error]")
+                return
+        log_action("download/install", self.TITLE, "completed")
         self.after_install()
 
     def after_install(self):
@@ -222,11 +286,18 @@ class HackingTool:
         return True
 
     def uninstall(self):
+        log_action(
+            "remove",
+            self.TITLE,
+            "started",
+            "\n".join(self.UNINSTALL_COMMANDS or []),
+        )
         if self.before_uninstall():
             if isinstance(self.UNINSTALL_COMMANDS, (list, tuple)):
                 for cmd in self.UNINSTALL_COMMANDS:
                     console.print(f"[error]→ {cmd}[/error]")
                     os.system(cmd)
+        log_action("remove", self.TITLE, "completed")
         self.after_uninstall()
 
     def after_uninstall(self): pass
@@ -237,7 +308,10 @@ class HackingTool:
             console.print("[warning]Tool is not installed yet. Install it first.[/warning]")
             return
 
+        log_action("update", self.TITLE)
         updated = False
+        from config import get_tools_dir
+        tools_dir = get_tools_dir()
         for ic in (self.INSTALL_COMMANDS or []):
             if "git clone" in ic:
                 # Extract repo dir name from clone command
@@ -245,30 +319,38 @@ class HackingTool:
                 repo_urls = [p for p in parts if p.startswith("http")]
                 if repo_urls:
                     dirname = repo_urls[0].rstrip("/").rsplit("/", 1)[-1].replace(".git", "")
-                    if os.path.isdir(dirname):
-                        console.print(f"[cyan]→ git -C {dirname} pull[/cyan]")
-                        os.system(f"git -C {dirname} pull")
+                    url_idx = parts.index(repo_urls[0])
+                    if url_idx + 1 < len(parts) and not parts[url_idx + 1].startswith("-"):
+                        candidate = parts[url_idx + 1]
+                        if candidate not in ("&&", ";"):
+                            dirname = candidate
+                    tool_dir = tools_dir / dirname
+                    if tool_dir.is_dir():
+                        console.print(f"[cyan]→ git -C {tool_dir} pull[/cyan]")
+                        subprocess.run(["git", "-C", str(tool_dir), "pull"], check=False)
                         updated = True
             elif "pip install" in ic:
                 # Re-run pip install (--upgrade)
                 upgrade_cmd = ic.replace("pip install", "pip install --upgrade")
                 console.print(f"[cyan]→ {upgrade_cmd}[/cyan]")
-                os.system(upgrade_cmd)
+                subprocess.run(upgrade_cmd, shell=True, cwd=str(tools_dir), check=False)
                 updated = True
             elif "go install" in ic:
                 # Re-run go install (fetches latest)
                 console.print(f"[cyan]→ {ic}[/cyan]")
-                os.system(ic)
+                subprocess.run(ic, shell=True, cwd=str(tools_dir), check=False)
                 updated = True
             elif "gem install" in ic:
                 upgrade_cmd = ic.replace("gem install", "gem update")
                 console.print(f"[cyan]→ {upgrade_cmd}[/cyan]")
-                os.system(upgrade_cmd)
+                subprocess.run(upgrade_cmd, shell=True, cwd=str(tools_dir), check=False)
                 updated = True
 
         if updated:
+            log_action("update", self.TITLE, "completed")
             console.print("[success]✔ Update complete![/success]")
         else:
+            log_action("update", self.TITLE, "no-method")
             console.print("[dim]No automatic update method available for this tool.[/dim]")
 
     def _get_tool_dir(self) -> str | None:
@@ -324,10 +406,23 @@ class HackingTool:
 
     def run(self):
         self.before_run()
+        log_action("run", self.TITLE)
         if isinstance(self.RUN_COMMANDS, (list, tuple)):
+            from config import get_tools_dir
             for cmd in self.RUN_COMMANDS:
                 console.print(f"[cyan]⚙ Running:[/cyan] [bold]{cmd}[/bold]")
-                os.system(cmd)
+                result = subprocess.run(
+                    cmd,
+                    shell=True,
+                    cwd=str(get_tools_dir()),
+                )
+                if result.returncode != 0:
+                    log_action("run", self.TITLE, "failed", cmd)
+                    console.print(
+                        f"[error]✘ Command exited with status {result.returncode}.[/error]"
+                    )
+                    return
+        log_action("run", self.TITLE, "completed")
         self.after_run()
 
     def after_run(self): pass
@@ -417,6 +512,7 @@ class HackingToolsCollection:
 
             table = Table(title="Available Tools", box=box.SIMPLE_HEAD, show_lines=True)
             table.add_column("No.", justify="center", style="bold cyan", width=6)
+            table.add_column("Icon", justify="center", width=3)
             table.add_column("", width=2)  # installed indicator
             table.add_column("Tool", style="bold yellow", min_width=24)
             table.add_column("Description", style="white", overflow="fold")
@@ -426,21 +522,21 @@ class HackingToolsCollection:
                 desc = desc.splitlines()[0] if desc != "—" else "—"
                 has_status = hasattr(tool, "is_installed")
                 status = ("[green]✔[/green]" if tool.is_installed else "[dim]✘[/dim]") if has_status else ""
-                table.add_row(str(index), status, tool.TITLE, desc)
+                table.add_row(str(index), _tool_icon(tool), status, tool.TITLE, desc)
 
             # Count not-installed tools for "Install All" label (skip sub-collections)
             not_installed = [t for t in active if hasattr(t, "is_installed") and not t.is_installed]
             if not_installed:
                 table.add_row(
-                    "[bold green]97[/bold green]", "",
+                    "[bold green]97[/bold green]", "", "",
                     f"[bold green]Install all ({len(not_installed)} not installed)[/bold green]", "",
                 )
             if archived:
-                table.add_row("[dim]98[/dim]", "", f"[archived]Archived tools ({len(archived)})[/archived]", "")
+                table.add_row("[dim]98[/dim]", "", "", f"[archived]Archived tools ({len(archived)})[/archived]", "")
             if incompatible:
                 console.print(f"[dim]({len(incompatible)} tools hidden — not supported on current OS)[/dim]")
 
-            table.add_row("99", "", f"Back to {parent.TITLE if parent else 'Main Menu'}", "")
+            table.add_row("99", "", "", f"Back to {parent.TITLE if parent else 'Main Menu'}", "")
             console.print(table)
             console.print(
                 "  [dim cyan]?[/dim cyan][dim]help  "

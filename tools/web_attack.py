@@ -64,7 +64,7 @@ class Blazy(HackingTool):
     DESCRIPTION = "Blazy is a modern login page bruteforcer"
     INSTALL_COMMANDS = []
     RUN_COMMANDS = []
-    PROJECT_URL = "https://github.com/UltimateHackers/Blazy"
+    PROJECT_URL = "https://github.com/s0md3v/Blazy"
     ARCHIVED = True
     ARCHIVED_REASON = "Python 2 only (pip2.7/python2.7). Repo archived/unmaintained."
 
@@ -219,6 +219,16 @@ class OwaspZap(HackingTool):
     PROJECT_URL = "https://github.com/zaproxy/zaproxy"
 
 
+class WhatWeb(HackingTool):
+    TITLE = "WhatWeb - IP/URL Page Fingerprinting"
+    ICON = "🌐"
+    DESCRIPTION = "Identify web technologies from URLs or IP-hosted web pages."
+    SUPPORTED_OS = ["linux"]
+    INSTALL_COMMANDS = ["sudo apt-get update && sudo apt-get install -y whatweb"]
+    RUN_COMMANDS = ["whatweb --help"]
+    PROJECT_URL = "https://github.com/urbanadventurer/WhatWeb"
+
+
 class TestSSL(HackingTool):
     TITLE = "testssl.sh (TLS/SSL Checker)"
     DESCRIPTION = "Check TLS/SSL ciphers, protocols, and cryptographic flaws on any port."
@@ -274,6 +284,7 @@ class WebAttackTools(HackingToolsCollection):
         Gobuster(),
         Dirsearch(),
         OwaspZap(),
+        WhatWeb(),
         TestSSL(),
         Arjun(),
         Caido(),

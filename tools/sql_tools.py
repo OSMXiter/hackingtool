@@ -51,10 +51,10 @@ class Explo(HackingTool):
                   "[1] explo [--verbose|-v] testcase.yaml \n " \
                   "[2] explo [--verbose|-v] examples/*.yaml"
     INSTALL_COMMANDS = [
-        "git clone https://github.com/dtag-dev-sec/explo.git",
+        "git clone https://github.com/telekom-security/explo.git",
         "cd explo;sudo python setup.py install"
     ]
-    PROJECT_URL = "https://github.com/dtag-dev-sec/explo"
+    PROJECT_URL = "https://github.com/telekom-security/explo"
 
     def __init__(self):
         super(Explo, self).__init__(runnable = False)
@@ -81,11 +81,11 @@ class Leviathan(HackingTool):
                   "[*] It Requires API Keys \n " \
                   "More Usage [!] https://github.com/utkusen/leviathan/wiki"
     INSTALL_COMMANDS = [
-        "git clone https://github.com/leviathan-framework/leviathan.git",
+        "git clone https://github.com/utkusen/leviathan.git",
         "cd leviathan;sudo pip install -r requirements.txt"
     ]
     RUN_COMMANDS = ["cd leviathan;python leviathan.py"]
-    PROJECT_URL = "https://github.com/leviathan-framework/leviathan"
+    PROJECT_URL = "https://github.com/utkusen/leviathan"
 
 
 class SQLScan(HackingTool):

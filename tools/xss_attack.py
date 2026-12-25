@@ -27,7 +27,7 @@ class XSSPayloadGenerator(HackingTool):
         "cd XSS-LOADER;sudo pip3 install -r requirements.txt"
     ]
     RUN_COMMANDS = ["cd XSS-LOADER;sudo python3 payloader.py"]
-    PROJECT_URL = "https://github.com/capture0x/XSS-LOADER.git"
+    PROJECT_URL = "https://github.com/capture0x/XSS-LOADER"
 
 
 class XSSFinder(HackingTool):
@@ -57,15 +57,13 @@ class XSSFinder(HackingTool):
         ))
 
 
-class XSSFreak(HackingTool):
-    TITLE = "XSS-Freak"
-    DESCRIPTION = "An XSS scanner fully written in Python 3 from scratch."
-    INSTALL_COMMANDS = [
-        "git clone https://github.com/PR0PH3CY33/XSS-Freak.git",
-        "cd XSS-Freak;sudo pip3 install -r requirements.txt"
-    ]
-    RUN_COMMANDS = ["cd XSS-Freak;sudo python3 XSS-Freak.py"]
-    PROJECT_URL = "https://github.com/PR0PH3CY33/XSS-Freak"
+class Dalfox(HackingTool):
+    TITLE = "Dalfox - XSS Scanner"
+    ICON = "💥"
+    DESCRIPTION = "Fast parameter analysis and XSS scanning tool."
+    INSTALL_COMMANDS = ["go install github.com/hahwul/dalfox/v2@latest"]
+    RUN_COMMANDS = ["dalfox --help"]
+    PROJECT_URL = "https://github.com/hahwul/dalfox"
 
 
 class XSpear(HackingTool):
@@ -113,10 +111,10 @@ class XSSStrike(HackingTool):
     DESCRIPTION = "XSStrike is a Python-based tool designed to detect and exploit XSS vulnerabilities."
     INSTALL_COMMANDS = [
         "sudo rm -rf XSStrike",
-        "git clone https://github.com/UltimateHackers/XSStrike.git "
+        "git clone https://github.com/s0md3v/XSStrike.git "
         "&& cd XSStrike && pip install -r requirements.txt"
     ]
-    PROJECT_URL = "https://github.com/UltimateHackers/XSStrike"
+    PROJECT_URL = "https://github.com/s0md3v/XSStrike"
 
     def __init__(self):
         super().__init__(runnable=False)
@@ -127,14 +125,14 @@ class RVuln(HackingTool):
     SUPPORTED_OS = ["linux"]
     DESCRIPTION = "Multi-threaded and Automated Web Vulnerability Scanner written in Rust."
     INSTALL_COMMANDS = [
-        "git clone https://github.com/iinc0gnit0/RVuln.git;"
+        "git clone https://github.com/yangr0/RVuln.git;"
         "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh;"
         "source $HOME/.cargo/env;"
         "sudo apt install librust-openssl-dev;"
         "cd RVuln;sudo su;cargo build --release;mv target/release/RVuln"
     ]
     RUN_COMMANDS = ["RVuln"]
-    PROJECT_URL = "https://github.com/iinc0gnit0/RVuln"
+    PROJECT_URL = "https://github.com/yangr0/RVuln"
 
 
 class XSSAttackTools(HackingToolsCollection):
@@ -143,7 +141,7 @@ class XSSAttackTools(HackingToolsCollection):
         Dalfox(),
         XSSPayloadGenerator(),
         XSSFinder(),
-        XSSFreak(),
+        Dalfox(),
         XSpear(),
         XSSCon(),
         XanXSS(),

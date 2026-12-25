@@ -29,11 +29,11 @@ class pixiewps(HackingTool):
                   "exploiting the low or non-existing entropy of some Access " \
                   "Points, the so-called pixie dust attack"
     INSTALL_COMMANDS = [
-        "sudo git clone https://github.com/wiire/pixiewps.git && apt-get -y install build-essential",
+        "sudo git clone https://github.com/wiire-a/pixiewps.git && apt-get -y install build-essential",
         "cd pixiewps*/ && make",
         "cd pixiewps*/ && sudo make install && wget https://pastebin.com/y9Dk1Wjh"
     ]
-    PROJECT_URL = "https://github.com/wiire/pixiewps"
+    PROJECT_URL = "https://github.com/wiire-a/pixiewps"
 
     def run(self):
         os.system(

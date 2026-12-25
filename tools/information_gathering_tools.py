@@ -112,16 +112,13 @@ class IsItDown(HackingTool):
         webbrowser.open_new_tab("https://www.isitdownrightnow.com/")
 
 
-class Infoga(HackingTool):
-    TITLE = "Infoga - Email OSINT"
-    DESCRIPTION = "Infoga is a tool gathering email accounts information\n" \
-                  "(ip, hostname, country,...) from different public source"
-    INSTALL_COMMANDS = [
-        "git clone https://github.com/m4ll0k/Infoga.git",
-        "cd Infoga;sudo python3 setup.py install"
-    ]
-    RUN_COMMANDS = ["cd Infoga;python3 infoga.py"]
-    PROJECT_URL = "https://github.com/m4ll0k/Infoga"
+class Sherlock(HackingTool):
+    TITLE = "Sherlock - Username OSINT"
+    ICON = "🔎"
+    DESCRIPTION = "Search for a username across many public social platforms."
+    INSTALL_COMMANDS = ["python3 -m pip install --user sherlock-project"]
+    RUN_COMMANDS = ["sherlock --help"]
+    PROJECT_URL = "https://github.com/sherlock-project/sherlock"
 
 
 class ReconDog(HackingTool):
@@ -164,12 +161,12 @@ class SecretFinder(HackingTool):
 
 
 class Shodan(HackingTool):
-    TITLE = "Find Info Using Shodan"
-    DESCRIPTION = "Get ports, vulnerabilities, information, banners,..etc \n " \
-                  "for any IP with Shodan (no apikey! no rate limit!)\n" \
-                  "[X] Don't use this tool because your ip will be blocked by Shodan!"
-    INSTALL_COMMANDS = ["git clone https://github.com/m4ll0k/Shodanfy.py.git"]
-    PROJECT_URL = "https://github.com/m4ll0k/Shodanfy.py"
+    TITLE = "Shodan CLI"
+    ICON = "☁️"
+    DESCRIPTION = "Official command-line client for querying Shodan."
+    INSTALL_COMMANDS = ["python3 -m pip install --user shodan"]
+    RUN_COMMANDS = ["shodan --help"]
+    PROJECT_URL = "https://github.com/achillean/shodan-python"
 
     def __init__(self):
         super(Shodan, self).__init__(runnable = False)
@@ -212,7 +209,7 @@ class InformationGatheringTools(HackingToolsCollection):
         RedHawk(),
         ReconSpider(),
         IsItDown(),
-        Infoga(),
+        Sherlock(),
         ReconDog(),
         Striker(),
         SecretFinder(),

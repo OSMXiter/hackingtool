@@ -59,9 +59,9 @@ class EvilApp(HackingTool):
                   "hijack authenticated sessions in cookies."
     SUPPORTED_OS = ["linux"]
     INSTALL_COMMANDS = [
-        "git clone https://github.com/crypticterminal/EvilApp.git"]
+        "git clone https://github.com/Ro9ueAdmin/EvilApp.git"]
     RUN_COMMANDS = ["cd EvilApp && bash evilapp.sh"]
-    PROJECT_URL = "https://github.com/crypticterminal/EvilApp"
+    PROJECT_URL = "https://github.com/Ro9ueAdmin/EvilApp"
 
 
 class AndroidAttackTools(HackingToolsCollection):

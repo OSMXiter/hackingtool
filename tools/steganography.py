@@ -61,20 +61,18 @@ class StegoCracker(HackingTool):
     PROJECT_URL = "https://github.com/W1LDN16H7/StegoCracker"
 
 
-class Whitespace(HackingTool):
-    TITLE = "Whitespace"
-    DESCRIPTION = "Use whitespace and unicode characters for steganography"
-    INSTALL_COMMANDS = [
-        "git clone https://github.com/beardog108/snow10.git",
-        "sudo chmod -R 755 snow10"
-    ]
-    RUN_COMMANDS = ["cd snow10 && ./install.sh"]
-    PROJECT_URL = "https://github.com/beardog108/snow10"
+class Steghide(HackingTool):
+    TITLE = "Steghide"
+    ICON = "🎭"
+    DESCRIPTION = "Hide data in image and audio files."
+    INSTALL_COMMANDS = ["sudo apt-get update && sudo apt-get install -y steghide"]
+    RUN_COMMANDS = ["steghide --help"]
+    PROJECT_URL = "https://github.com/StegHigh/steghide"
 
 
 class SteganographyTools(HackingToolsCollection):
     TITLE = "Steganography Tools"
-    TOOLS = [SteganoHide(), StegnoCracker(), StegoCracker(), Whitespace()]
+    TOOLS = [SteganoHide(), StegnoCracker(), StegoCracker(), Steghide()]
 
 if __name__ == "__main__":
     tools = SteganographyTools()

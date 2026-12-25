@@ -58,11 +58,11 @@ class Blazy(HackingTool):
     TITLE = "Blazy(Also Find ClickJacking)"
     DESCRIPTION = "Blazy is a modern login page bruteforcer"
     INSTALL_COMMANDS = [
-        "sudo git clone https://github.com/UltimateHackers/Blazy.git",
+        "sudo git clone https://github.com/s0md3v/Blazy.git",
         "cd Blazy && sudo pip2.7 install -r requirements.txt"
     ]
     RUN_COMMANDS = ["cd Blazy && sudo python2.7 blazy.py"]
-    PROJECT_URL = "https://github.com/UltimateHackers/Blazy"
+    PROJECT_URL = "https://github.com/s0md3v/Blazy"
 
 
 class SubDomainTakeOver(HackingTool):

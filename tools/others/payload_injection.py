@@ -20,9 +20,9 @@ class Pixload(HackingTool):
                   "Pixload is Set of tools for creating/injecting payload into images."
     INSTALL_COMMANDS = [
         "sudo apt install libgd-perl libimage-exiftool-perl libstring-crc32-perl",
-        "git clone https://github.com/chinarulezzz/pixload.git"
+        "git clone https://github.com/sighook/pixload.git"
     ]
-    PROJECT_URL = "https://github.com/chinarulezzz/pixload"
+    PROJECT_URL = "https://github.com/sighook/pixload"
 
     def __init__(self):
         super().__init__(runnable = False)

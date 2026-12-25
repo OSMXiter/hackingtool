@@ -114,11 +114,11 @@
 - [RED HAWK](https://github.com/Tuhinshubhra/RED_HAWK)
 - [ReconSpider](https://github.com/bhavsec/reconspider)
 - IsItDown
-- [Infoga](https://github.com/m4ll0k/Infoga)
+- [Sherlock - Username OSINT](https://github.com/sherlock-project/sherlock)
 - [ReconDog](https://github.com/s0md3v/ReconDog)
 - [Striker](https://github.com/s0md3v/Striker)
 - [SecretFinder](https://github.com/m4ll0k/SecretFinder)
-- [Shodanfy](https://github.com/m4ll0k/Shodanfy.py)
+- [Shodan CLI](https://github.com/achillean/shodan-python)
 - [rang3r](https://github.com/floriankunushevci/rang3r)
 - [Breacher](https://github.com/s0md3v/Breacher)
 - [theHarvester](https://github.com/laramies/theHarvester) ★
@@ -255,7 +255,7 @@
 
 - [The FatRat](https://github.com/Screetsec/TheFatRat)
 - [Brutal](https://github.com/Screetsec/Brutal)
-- [Stitch](https://nathanlopez.github.io/Stitch)
+- [Metasploit Framework](https://github.com/rapid7/metasploit-framework)
 - [MSFvenom Payload Creator](https://github.com/g0tmi1k/msfpc)
 - [Venom](https://github.com/r00t-3xp10it/venom)
 - [Spycam](https://github.com/indexnotfound404/spycam)
@@ -287,7 +287,7 @@
 
 - [DDoS Script](https://github.com/the-deepnet/ddos)
 - [SlowLoris](https://github.com/gkbrk/slowloris)
-- [Asyncrone](https://github.com/fatihsnsy/aSYNcrone)
+- [hping3 - Packet Crafting and Testing](http://www.hping.org/)
 - [UFOnet](https://github.com/epsylon/ufonet)
 - [GoldenEye](https://github.com/jseidl/GoldenEye)
 
@@ -304,7 +304,7 @@
 - [DalFox](https://github.com/hahwul/dalfox)
 - [XSS Payload Generator](https://github.com/capture0x/XSS-LOADER)
 - [Extended XSS Searcher](https://github.com/Damian89/extended-xss-search)
-- [XSS-Freak](https://github.com/PR0PH3CY33/XSS-Freak)
+- [Dalfox - XSS Scanner](https://github.com/hahwul/dalfox)
 - [XSpear](https://github.com/hahwul/XSpear)
 - [XSSCon](https://github.com/menkrep1337/XSSCon)
 - [XanXSS](https://github.com/Ekultek/XanXSS)
@@ -317,7 +317,7 @@
 
 - SteganoHide
 - [StegoCracker](https://github.com/W1LDN16H7/StegoCracker)
-- [Whitespace](https://github.com/beardog108/snow10)
+- [Steghide](https://github.com/StegHigh/steghide)
 
 
 
@@ -373,12 +373,12 @@
 - [Hash Buster](https://github.com/s0md3v/Hash-Buster)
 
 #### Wifi Deauthenticate
-- [WifiJammer-NG](https://github.com/MisterBianco/wifijammer-ng)
+- [MDK4 - Wireless Test Toolkit](https://github.com/aircrack-ng/mdk4)
 - [KawaiiDeauther](https://github.com/aryanrtm/KawaiiDeauther)
 
 #### SocialMedia Finder
 - [Find SocialMedia By Facial Recognition](https://github.com/Greenwolf/social_mapper)
-- [Find SocialMedia By UserName](https://github.com/xHak9x/finduser)
+- [WhatsMyName - Username Search](https://github.com/WebBreacher/whatsmyname)
 - [Sherlock](https://github.com/sherlock-project/sherlock)
 - [SocialScan](https://github.com/iojw/socialscan)
 

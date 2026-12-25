@@ -30,11 +30,11 @@ class pixiewps(HackingTool):
     )
     INSTALL_COMMANDS = [
         # Bug 29 fix: removed wget https://pastebin.com/... (insecure download from pastebin)
-        "git clone https://github.com/wiire/pixiewps.git && apt-get -y install build-essential",
+        "git clone https://github.com/wiire-a/pixiewps.git && apt-get -y install build-essential",
         "cd pixiewps && make",
         "cd pixiewps && sudo make install",
     ]
-    PROJECT_URL = "https://github.com/wiire/pixiewps"
+    PROJECT_URL = "https://github.com/wiire-a/pixiewps"
     SUPPORTED_OS = ["linux"]
     REQUIRES_WIFI = True
 

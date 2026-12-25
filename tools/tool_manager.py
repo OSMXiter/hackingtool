@@ -2,11 +2,13 @@ import os
 import sys
 import subprocess
 from time import sleep
+from pathlib import Path
 
 from rich.prompt import Confirm
 
 from core import HackingTool, HackingToolsCollection, console
 from constants import APP_INSTALL_DIR, APP_BIN_PATH, USER_CONFIG_DIR, REPO_URL
+from audit import log_action
 
 
 class UpdateTool(HackingTool):
@@ -24,31 +26,41 @@ class UpdateTool(HackingTool):
         mgr = CURRENT_OS.pkg_manager
         cmd = PACKAGE_UPDATE_CMDS.get(mgr)
         if cmd:
-            priv = "" if (CURRENT_OS.system == "macos" or os.geteuid() == 0) else "sudo "
+            is_root = hasattr(os, "geteuid") and os.geteuid() == 0
+            priv = "" if (CURRENT_OS.system in ("macos", "windows") or is_root) else "sudo "
             # shell=True needed — cmd contains && chains; strings are hardcoded, not user input
             subprocess.run(f"{priv}{cmd}", shell=True, check=False)
         else:
             console.print("[warning]Unknown package manager — update manually.[/warning]")
 
     def update_ht(self):
-        if not APP_INSTALL_DIR.exists():
-            console.print(f"[error]Install directory not found: {APP_INSTALL_DIR}[/error]")
-            console.print("[dim]Run install.py first.[/dim]")
+        log_action("update", "Hackingtool")
+        candidates = [APP_INSTALL_DIR, Path.cwd()]
+        repo_dir = next(
+            (path for path in candidates if (path / ".git").exists()),
+            None,
+        )
+        if repo_dir is None:
+            log_action("update", "Hackingtool", "failed", "Git checkout not found")
+            console.print("[error]Hackingtool Git checkout not found.[/error]")
+            console.print("[dim]Run from a cloned OSMXiter/hackingtool repository.[/dim]")
             return
-        console.print(f"[bold cyan]Pulling latest code from {REPO_URL}...[/bold cyan]")
+        console.print(f"[bold cyan]Pulling latest OSMXiter/hackingtool code from {REPO_URL}...[/bold cyan]")
         result = subprocess.run(
             ["git", "pull", "--rebase"],
-            cwd=str(APP_INSTALL_DIR),
+            cwd=str(repo_dir),
             capture_output=True, text=True,
         )
         if result.returncode != 0:
+            log_action("update", "Hackingtool", "failed", result.stderr.strip())
             console.print(f"[error]git pull failed:\n{result.stderr}[/error]")
             return
-        pip = str(APP_INSTALL_DIR / "venv" / "bin" / "pip")
-        if (APP_INSTALL_DIR / "venv" / "bin" / "pip").exists():
-            subprocess.run([pip, "install", "-q", "-r",
-                            str(APP_INSTALL_DIR / "requirements.txt")])
-        console.print("[success]✔ Hackingtool updated.[/success]")
+        pip = repo_dir / "venv" / "bin" / "pip"
+        if pip.exists():
+            subprocess.run([str(pip), "install", "-q", "-r",
+                            str(repo_dir / "requirements.txt")])
+        log_action("update", "Hackingtool", "completed")
+        console.print("[success]✔ Hackingtool updated by OSMXiter source.[/success]")
 
 
 class UninstallTool(HackingTool):
@@ -62,12 +74,15 @@ class UninstallTool(HackingTool):
 
     def uninstall(self):
         import shutil
+        log_action("uninstall", "Hackingtool")
         console.print("[warning]This will remove hackingtool from your system.[/warning]")
         if not Confirm.ask("Continue?", default=False):
+            log_action("uninstall", "Hackingtool", "cancelled")
             return
 
         if APP_INSTALL_DIR.exists():
             shutil.rmtree(str(APP_INSTALL_DIR))
+            log_action("remove", "Hackingtool", "completed", str(APP_INSTALL_DIR))
             console.print(f"[success]✔ Removed {APP_INSTALL_DIR}[/success]")
         else:
             console.print(f"[dim]{APP_INSTALL_DIR} not found — already removed?[/dim]")

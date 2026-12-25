@@ -10,7 +10,7 @@ class BloodHound(HackingTool):
         "sudo apt-get install -y neo4j",
     ]
     RUN_COMMANDS = ["bloodhound-python --help"]
-    PROJECT_URL = "https://github.com/BloodHoundAD/BloodHound"
+    PROJECT_URL = "https://github.com/SpecterOps/BloodHound-Legacy"
     SUPPORTED_OS = ["linux", "macos"]
 
 

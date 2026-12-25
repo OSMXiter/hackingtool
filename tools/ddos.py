@@ -48,30 +48,14 @@ class SlowLoris(HackingTool):
         subprocess.run(["slowloris", target_site])
 
 
-class Asyncrone(HackingTool):
-    TITLE = "Asyncrone | Multifunction SYN Flood DDoS Weapon"
+class Hping3(HackingTool):
+    TITLE = "hping3 - Packet Crafting and Testing"
+    ICON = "🌩️"
     SUPPORTED_OS = ["linux"]
-    DESCRIPTION = (
-        "aSYNcrone is a C language based, multifunction SYN Flood DDoS Weapon.\n"
-        "Disable the destination system by sending SYN packets intensively."
-    )
-    INSTALL_COMMANDS = [
-        "git clone https://github.com/fatih4842/aSYNcrone.git",
-        "cd aSYNcrone && sudo gcc aSYNcrone.c -o aSYNcrone -lpthread",
-    ]
-    PROJECT_URL = "https://github.com/fatihsnsy/aSYNcrone"
-
-    def run(self):
-        from config import get_tools_dir
-        source_port = Prompt.ask("Enter Source Port")
-        target_ip   = Prompt.ask("Enter Target IP")
-        target_port = Prompt.ask("Enter Target Port")
-        # Bug 5 fix: 1000 was int — subprocess requires all args str
-        # Bug 4 fix: removed os.system("cd aSYNcrone;") — use cwd= instead
-        subprocess.run(
-            ["sudo", "./aSYNcrone", str(source_port), str(target_ip), str(target_port), "1000"],
-            cwd=str(get_tools_dir() / "aSYNcrone"),
-        )
+    DESCRIPTION = "Packet crafting and network performance/testing utility."
+    INSTALL_COMMANDS = ["sudo apt-get update && sudo apt-get install -y hping3"]
+    RUN_COMMANDS = ["sudo hping3 --help"]
+    PROJECT_URL = "http://www.hping.org/"
 
 
 class UFONet(HackingTool):
@@ -133,9 +117,23 @@ class Saphyra(HackingTool):
         )
 
 
+class K6(HackingTool):
+    TITLE = "k6 - Authorized Load/Availability Testing"
+    ICON = "📈"
+    SUPPORTED_OS = ["linux", "macos"]
+    DESCRIPTION = (
+        "Developer-focused load and availability testing for systems you own "
+        "or have written permission to test. No public-target DDoS mode."
+    )
+    REQUIRES_GO = True
+    INSTALL_COMMANDS = ["go install go.k6.io/k6@latest"]
+    RUN_COMMANDS = ["k6 version"]
+    PROJECT_URL = "https://github.com/grafana/k6"
+
+
 class DDOSTools(HackingToolsCollection):
     TITLE = "DDOS Attack Tools"
-    TOOLS = [DDoSTool(), SlowLoris(), Asyncrone(), UFONet(), GoldenEye(), Saphyra()]
+    TOOLS = [DDoSTool(), SlowLoris(), Hping3(), UFONet(), GoldenEye(), Saphyra(), K6()]
 
 
 if __name__ == "__main__":

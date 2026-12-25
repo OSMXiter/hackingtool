@@ -55,7 +55,7 @@ class GoblinWordGenerator(HackingTool):
     INSTALL_COMMANDS = [
         "git clone https://github.com/UndeadSec/GoblinWordGenerator.git"]
     RUN_COMMANDS = ["cd GoblinWordGenerator && python3 goblin.py"]
-    PROJECT_URL = "https://github.com/UndeadSec/GoblinWordGenerator.git"
+    PROJECT_URL = "https://github.com/UndeadSec/GoblinWordGenerator"
 
     def show_info(self):
         panel = Panel(
