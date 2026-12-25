@@ -24,6 +24,14 @@ Open `http://127.0.0.1:8787/dashboard` and sign in with
 the server creates an owner-only `.license-admin-password` file and prints
 the generated credentials at startup.
 
+The dashboard supports copyable keys, customer/owner labels, revoke/reset,
+ban/unban, add-time actions, device/install details, and audit history.
+Dashboard actions use CSRF tokens and login throttling.
+
+For public deployment, run behind HTTPS (Caddy/Nginx), set
+`LICENSE_HTTPS=1`, keep `/api/admin/*` authenticated and/or private,
+restrict dashboard access, and run periodic SQLite backups.
+
 Do not expose the HTTP server directly to the internet. Put it behind HTTPS
 and restrict `/api/admin/*` to a trusted network or authenticated dashboard.
 
