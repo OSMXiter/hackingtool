@@ -3,6 +3,8 @@ __pycache__/
 license.db
 license-dashboard-test.db
 .license-admin-password
+.license-dashboard.ps1
+*.env
 dist/hackingtool.build/
 dist/hackingtool.dist/
 dist/hackingtool.onefile-build/
