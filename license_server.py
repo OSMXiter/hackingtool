@@ -422,9 +422,10 @@ class Handler(BaseHTTPRequestHandler):
                 if not self.valid_dashboard_csrf(form):
                     self.send_html(403, "<h1>Invalid CSRF token</h1>")
                     return
+            else:
+                form = {}
 
             if path == "/dashboard/create":
-                form = urllib.parse.parse_qs(self.read_body())
                 key = self.database.create_key(
                     form.get("plan", [""])[0].lower(),
                     form.get("owner", [""])[0],
@@ -436,7 +437,6 @@ class Handler(BaseHTTPRequestHandler):
                 return
 
             if path == "/dashboard/revoke":
-                form = urllib.parse.parse_qs(self.read_body())
                 self.database.revoke_hash(form.get("key_hash", [""])[0])
                 self.database.audit("admin", "key.revoke", form.get("key_hash", [""])[0])
                 self.send_html(
@@ -446,7 +446,6 @@ class Handler(BaseHTTPRequestHandler):
                 return
 
             if path == "/dashboard/reset":
-                form = urllib.parse.parse_qs(self.read_body())
                 key_hash = form.get("key_hash", [""])[0]
                 self.database.reset_key(key_hash)
                 self.database.audit("admin", "key.reset", key_hash)
@@ -456,7 +455,6 @@ class Handler(BaseHTTPRequestHandler):
                 return
 
             if path == "/dashboard/add-time":
-                form = urllib.parse.parse_qs(self.read_body())
                 key_hash = form.get("key_hash", [""])[0]
                 seconds = int(form.get("seconds", ["0"])[0])
                 if seconds not in (86400, 604800, 2592000, 31536000):
@@ -469,7 +467,6 @@ class Handler(BaseHTTPRequestHandler):
                 return
 
             if path == "/dashboard/ban":
-                form = urllib.parse.parse_qs(self.read_body())
                 key_hash = form.get("key_hash", [""])[0]
                 banned = form.get("banned", ["0"])[0] == "1"
                 self.database.set_banned(key_hash, banned)
@@ -548,15 +545,20 @@ def dashboard_page(database, notice="", csrf=""):
     audit_rows = []
     for row in keys:
         state = "Banned" if row["banned"] else ("Revoked" if not row["active"] else "Active")
-        key_value = row["key_value"] or "-"
+        key_value = (row["key_value"] or "").strip()
+        key_display = key_value if key_value else "Legacy key - plaintext unavailable"
+        copy_button = (
+            f"<button type='button' class='copy-button' "
+            f"data-key=\"{html.escape(key_value, quote=True)}\">Copy</button>"
+            if key_value else "<button disabled>Unavailable</button>"
+        )
         device_count = database.connection.execute(
             "SELECT COUNT(*) FROM activations WHERE key_hash=? AND active=1",
             (row["key_hash"],),
         ).fetchone()[0]
         key_rows.append(
             "<tr>"
-            f"<td><code class='key'>{html.escape(key_value)}</code> "
-            f"<button type='button' onclick=\"copyText('{html.escape(key_value, quote=True)}')\">Copy</button></td>"
+            f"<td><code class='key'>{html.escape(key_display)}</code> {copy_button}</td>"
             f"<td>{html.escape(row['plan'])}</td><td>{html.escape(state)}</td>"
             f"<td>{html.escape(row['owner'] or '-')}</td><td>{device_count}/{row['max_devices']}</td>"
             f"<td>{html.escape(row['activated_at'] or '-')}</td><td>{html.escape(row['expires_at'] or '-')}</td>"
@@ -595,7 +597,25 @@ header{{padding:18px 28px;background:#151d35}}main{{padding:24px}}table{{border-
 th,td{{padding:10px;border-bottom:1px solid #303d60;text-align:left}}code{{overflow-wrap:anywhere}}
 button,select{{padding:8px;border-radius:8px;border:0;margin:2px}}button{{background:#7c4dff;color:white}}.notice{{color:#66e7a3}}
 form{{display:inline}}.scroll{{overflow-x:auto}}</style>
-<script>function copyText(text){{navigator.clipboard.writeText(text).then(()=>{{alert('Key copied')}})}}</script></head>
+<script>
+async function copyText(text) {{
+  try {{
+    await navigator.clipboard.writeText(text);
+  }} catch (error) {{
+    const area = document.createElement('textarea');
+    area.value = text;
+    document.body.appendChild(area);
+    area.select();
+    document.execCommand('copy');
+    area.remove();
+  }}
+  alert('Key copied');
+}}
+document.addEventListener('click', (event) => {{
+  const button = event.target.closest('.copy-button');
+  if (button) copyText(button.dataset.key);
+}});
+</script></head>
 <body><header><b>HackingTool License Dashboard</b></header><main>
 <p class="notice">{html.escape(notice)}</p>
 <h2>Create key</h2><form method="post" action="/dashboard/create"><input type="hidden" name="csrf" value="{csrf}">
