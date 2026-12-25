@@ -58,3 +58,9 @@ python3 hackingtool.py
 
 The client stores an installation UUID in `~/.hackingtool/install_id`.
 The default policy permits one active installation UUID per key.
+
+## Tool installation gating
+
+Selecting a tool's Install action requires a valid license key on this
+installation. If no key is entered or activation fails, the terminal exits
+after a four-second notice. Browsing the menu does not require activation.

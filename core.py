@@ -249,6 +249,31 @@ class HackingTool:
     def before_install(self): pass
 
     def install(self):
+        # Installation is licensed independently of menu browsing. This prevents
+        # download/install commands without a server-validated key.
+        from license_client import activate, validate
+        import time
+
+        valid, result = validate()
+        if not valid:
+            console.print(
+                "[warning]A valid license key is required to install tools.[/warning]"
+            )
+            key = Prompt.ask("License key", default="", password=True).strip()
+            if not key:
+                console.print("[error]No license key entered. Terminal will close in 4 seconds.[/error]")
+                time.sleep(4)
+                raise SystemExit(0)
+            try:
+                activate(key)
+                valid, result = validate()
+            except Exception as exc:
+                console.print(f"[error]License activation failed: {exc}[/error]")
+            if not valid:
+                console.print("[error]License is invalid or inactive. Terminal will close in 4 seconds.[/error]")
+                time.sleep(4)
+                raise SystemExit(0)
+
         self.before_install()
         log_action(
             "download/install",
